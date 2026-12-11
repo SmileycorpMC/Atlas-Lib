@@ -1,5 +1,10 @@
 package net.smileycorp.atlas.api.util;
 
+import com.google.common.collect.Lists;
+import net.minecraft.client.gui.FontRenderer;
+
+import java.util.List;
+
 public class TextUtils {
 
 	public static String toProperCase(String string) {
@@ -27,6 +32,32 @@ public class TextUtils {
 			}
 		}
 		return String.valueOf(value) + suffix;
+	}
+
+	public static List<String> splitText(String text, FontRenderer font, int guiWidth) {
+		List<String> lines = Lists.newArrayList();
+		int position = 0;
+		while (position < text.length()) {
+			int size = Math.min(guiWidth / 5, text.length() - position);
+			while (font.getStringWidth(text.substring(position, position + size)) > guiWidth) size--;
+			int newPos = position + size;
+			if (newPos >= text.length()) {
+				lines.add(text.substring(position));
+				break;
+			}
+			for (int i = 0; i <= size; i++) {
+				if (i == size) {
+					lines.add(text.substring(position, newPos + 1));
+					position = newPos;
+					break;
+				} else if (text.charAt(newPos - i) == ' ') {
+					lines.add(text.substring(position, newPos - i + 1));
+					position = newPos - i + 1;
+					break;
+				}
+			}
+		}
+		return lines;
 	}
 	
 }
